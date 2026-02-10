@@ -1,0 +1,10 @@
+# Ignore everything at root level
+/*
+
+# Allow only the target project
+!cea-agent-with-toolkit/
+cea-agent-with-toolkit/*
+!cea-agent-with-toolkit/ce-agent-py-toolkit/
+
+# Do not ignore this file
+!.gitignore

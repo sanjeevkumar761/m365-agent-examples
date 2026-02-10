@@ -1,0 +1,34 @@
+# TeamsFx files
+env/.env.*.user
+env/.env.local
+env/.env.playground
+.env
+appPackage/build
+
+# Built app packages (contain resolved secrets)
+appPackage-resolved.zip
+appPackage.zip
+build/
+
+# Python virtual environment
+.venv/
+venv/
+cvenv/
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.idea/
+
+# Others
+.deployment/
+node_modules/
+devTools/*.log
+
+# Dev tool directories
+/devTools/
+
+# OS files
+.DS_Store
+Thumbs.db

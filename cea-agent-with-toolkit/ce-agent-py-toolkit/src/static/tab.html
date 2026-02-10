@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Workspace</title>
+    <script src="https://res.cdn.office.net/teams-js/2.24.0/js/MicrosoftTeams.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .card h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-icon {
+            font-size: 24px;
+        }
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .stat:last-child {
+            border-bottom: none;
+        }
+        .stat-label {
+            color: #666;
+        }
+        .stat-value {
+            font-weight: 600;
+            color: #333;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-open { background: #e3f2fd; color: #1976d2; }
+        .status-pending { background: #fff3e0; color: #f57c00; }
+        .status-resolved { background: #e8f5e9; color: #388e3c; }
+        .activity-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        .activity-time {
+            font-size: 12px;
+            color: #999;
+        }
+        .btn {
+            background: #6264a7;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 16px;
+            width: 100%;
+        }
+        .btn:hover {
+            background: #4f4f8f;
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        /* File Upload Styles */
+        .upload-zone {
+            border: 2px dashed #6264a7;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9fa;
+            margin-bottom: 16px;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #4f4f8f;
+            background: #e8ecf4;
+        }
+        .upload-zone .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        .upload-zone p {
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .upload-zone .hint {
+            font-size: 12px;
+            color: #999;
+        }
+        #fileInput {
+            display: none;
+        }
+        .file-list {
+            margin-top: 16px;
+        }
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .file-item .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .file-item .file-icon {
+            font-size: 24px;
+        }
+        .file-item .file-name {
+            font-weight: 500;
+        }
+        .file-item .file-size {
+            font-size: 12px;
+            color: #999;
+        }
+        .file-item .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .file-item .remove-btn:hover {
+            background: #c82333;
+        }
+        
+        /* Progress & Status */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+            display: none;
+        }
+        .progress-bar .progress {
+            height: 100%;
+            background: #6264a7;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .upload-status {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+        }
+        .upload-status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        .upload-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        .upload-status.info {
+            background: #cce5ff;
+            color: #004085;
+            display: block;
+        }
+        
+        /* Case Form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #333;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #6264a7;
+        }
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Case Workspace</h1>
+            <p>Create and manage cases with AI-powered analysis. Upload documents for automatic processing.</p>
+            <p id="caseIdDisplay" style="margin-top: 8px; font-weight: 600; color: #6264a7;"></p>
+        </div>
+
+        <div class="cards-grid">
+            <!-- File Upload Card -->
+            <div class="card">
+                <h2><span class="card-icon">📤</span> Upload Documents</h2>
+                
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="icon">📁</div>
+                    <p>Drag & drop files here or click to browse</p>
+                    <p class="hint">Supported: PDF, Word, Excel, Text, CSV, JSON (Max 10MB)</p>
+                </div>
+                <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.json,.md">
+                
+                <div class="file-list" id="fileList"></div>
+                
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                
+                <div class="upload-status" id="uploadStatus"></div>
+                
+                <button class="btn" id="uploadBtn" onclick="uploadFiles()" disabled>
+                    📤 Upload Files
+                </button>
+            </div>
+
+            <!-- Case Details Card -->
+            <div class="card">
+                <h2><span class="card-icon">📝</span> Case Details</h2>
+                
+                <div class="form-group">
+                    <label for="caseTitle">Case Title</label>
+                    <input type="text" id="caseTitle" placeholder="Enter case title...">
+                </div>
+                
+                <div class="form-group">
+                    <label for="caseDescription">Description</label>
+                    <textarea id="caseDescription" placeholder="Describe the case..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="casePriority">Priority</label>
+                    <select id="casePriority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-success" id="submitCaseBtn" onclick="submitCase()">
+                    ✅ Submit Case for Analysis
+                </button>
+            </div>
+
+            <!-- Uploaded Files Summary -->
+            <div class="card">
+                <h2><span class="card-icon">📁</span> Uploaded Files</h2>
+                <div id="uploadedFilesList">
+                    <p style="color: #666; font-style: italic;">No files uploaded yet</p>
+                </div>
+            </div>
+
+            <!-- AI Analysis Card -->
+            <div class="card">
+                <h2><span class="card-icon">🤖</span> AI Analysis</h2>
+                <div id="aiAnalysis">
+                    <p style="color: #666; font-style: italic;">Upload files and submit case to see AI analysis</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFiles = [];
+        let caseId = null;
+        let teamsContext = null;
+        let isInTeams = false;
+        
+        // Generate case ID immediately so UI is functional even if Teams SDK fails
+        caseId = generateCaseId();
+        document.getElementById('caseIdDisplay').textContent = `Case ID: ${caseId}`;
+        
+        // Initialize Teams SDK (non-blocking — page works without it)
+        try {
+            microsoftTeams.app.initialize().then(() => {
+                console.log('Teams SDK initialized');
+                isInTeams = true;
+                
+                microsoftTeams.app.getContext().then(context => {
+                    teamsContext = context;
+                    console.log('Teams context:', context);
+                    
+                    // Override case ID from URL params if provided
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const paramCaseId = urlParams.get('caseId');
+                    if (paramCaseId) {
+                        caseId = paramCaseId;
+                        document.getElementById('caseIdDisplay').textContent = `Case ID: ${caseId}`;
+                    }
+                    
+                    // Notify Teams that tab loaded successfully
+                    microsoftTeams.app.notifySuccess();
+                }).catch(err => {
+                    console.log('Context error (non-fatal):', err);
+                    microsoftTeams.app.notifySuccess();
+                });
+            }).catch(err => {
+                console.log('Teams SDK init failed (running outside Teams):', err);
+            });
+        } catch(e) {
+            console.log('Teams SDK not available:', e);
+        }
+        
+        function generateCaseId() {
+            const date = new Date();
+            const year = date.getFullYear();
+            const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+            return `CASE-${year}-${random}`;
+        }
+        
+        // Drag and drop handling
+        const uploadZone = document.getElementById('uploadZone');
+        
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+        
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        function handleFiles(files) {
+            const maxSize = 10 * 1024 * 1024; // 10MB
+            
+            for (const file of files) {
+                if (file.size > maxSize) {
+                    showStatus(`File "${file.name}" is too large (max 10MB)`, 'error');
+                    continue;
+                }
+                
+                // Avoid duplicates
+                if (!selectedFiles.find(f => f.name === file.name && f.size === file.size)) {
+                    selectedFiles.push(file);
+                }
+            }
+            
+            renderFileList();
+        }
+        
+        function renderFileList() {
+            const fileList = document.getElementById('fileList');
+            const uploadBtn = document.getElementById('uploadBtn');
+            
+            if (selectedFiles.length === 0) {
+                fileList.innerHTML = '';
+                uploadBtn.disabled = true;
+                return;
+            }
+            
+            uploadBtn.disabled = false;
+            
+            fileList.innerHTML = selectedFiles.map((file, index) => `
+                <div class="file-item">
+                    <div class="file-info">
+                        <span class="file-icon">${getFileIcon(file.name)}</span>
+                        <div>
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-size">${formatFileSize(file.size)}</div>
+                        </div>
+                    </div>
+                    <button class="remove-btn" onclick="removeFile(${index})">Remove</button>
+                </div>
+            `).join('');
+        }
+        
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            renderFileList();
+        }
+        
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const icons = {
+                'pdf': '📕',
+                'doc': '📘',
+                'docx': '📘',
+                'xls': '📗',
+                'xlsx': '📗',
+                'txt': '📄',
+                'csv': '📊',
+                'json': '📋',
+                'md': '📝'
+            };
+            return icons[ext] || '📄';
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+        
+        function showStatus(message, type) {
+            const status = document.getElementById('uploadStatus');
+            status.textContent = message;
+            status.className = 'upload-status ' + type;
+        }
+        
+        async function uploadFiles() {
+            if (selectedFiles.length === 0) return;
+            
+            const uploadBtn = document.getElementById('uploadBtn');
+            const progressBar = document.getElementById('progressBar');
+            const progress = document.getElementById('progress');
+            
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = '⏳ Uploading...';
+            progressBar.style.display = 'block';
+            
+            try {
+                const formData = new FormData();
+                formData.append('caseId', caseId);
+                
+                selectedFiles.forEach(file => {
+                    formData.append('files', file);
+                });
+                
+                // Simulate progress (real progress would need XHR)
+                let uploadProgress = 0;
+                const progressInterval = setInterval(() => {
+                    uploadProgress += 10;
+                    progress.style.width = Math.min(uploadProgress, 90) + '%';
+                }, 100);
+                
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                clearInterval(progressInterval);
+                progress.style.width = '100%';
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    showStatus(`✅ ${result.filesProcessed} file(s) uploaded successfully!`, 'success');
+                    
+                    // Update uploaded files list
+                    updateUploadedFilesList(result.files);
+                    
+                    // Show AI analysis if available
+                    if (result.analysis) {
+                        showAIAnalysis(result.analysis);
+                    }
+                    
+                    // Clear selected files
+                    selectedFiles = [];
+                    renderFileList();
+                } else {
+                    const error = await response.text();
+                    showStatus(`❌ Upload failed: ${error}`, 'error');
+                }
+            } catch (err) {
+                showStatus(`❌ Upload error: ${err.message}`, 'error');
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = '📤 Upload Files';
+                setTimeout(() => {
+                    progressBar.style.display = 'none';
+                    progress.style.width = '0%';
+                }, 1000);
+            }
+        }
+        
+        function updateUploadedFilesList(files) {
+            const list = document.getElementById('uploadedFilesList');
+            list.innerHTML = files.map(file => `
+                <div class="activity-item">
+                    <div>${getFileIcon(file.name)} ${file.name}</div>
+                    <div class="activity-time">${formatFileSize(file.size)} - Just now</div>
+                </div>
+            `).join('');
+        }
+        
+        function showAIAnalysis(analysis) {
+            const container = document.getElementById('aiAnalysis');
+            container.innerHTML = `
+                <div class="stat">
+                    <span class="stat-label">Files Analyzed</span>
+                    <span class="stat-value">${analysis.filesCount}</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Total Content</span>
+                    <span class="stat-value">${analysis.totalChars} chars</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Status</span>
+                    <span class="status-badge status-open">Ready for Review</span>
+                </div>
+                <p style="margin-top: 16px; font-size: 14px; color: #666;">
+                    ${analysis.summary || 'Files processed successfully. Return to the chat to ask the agent to analyze these files.'}
+                </p>
+            `;
+        }
+        
+        async function submitCase() {
+            const title = document.getElementById('caseTitle').value.trim();
+            const description = document.getElementById('caseDescription').value.trim();
+            const priority = document.getElementById('casePriority').value;
+            
+            if (!title) {
+                showStatus('Please enter a case title', 'error');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitCaseBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Submitting...';
+            
+            try {
+                const response = await fetch('/api/case', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        caseId,
+                        title,
+                        description,
+                        priority
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    showStatus(`✅ Case "${title}" submitted! The agent will analyze your files.`, 'success');
+                    
+                    // Notify Teams to close task module (if in task module)
+                    if (teamsContext) {
+                        try {
+                            microsoftTeams.dialog.url.submit({
+                                caseId: caseId,
+                                title: title,
+                                status: 'submitted'
+                            });
+                        } catch (e) {
+                            console.log('Not in task module or submit failed:', e);
+                        }
+                    }
+                } else {
+                    showStatus('❌ Failed to submit case', 'error');
+                }
+            } catch (err) {
+                showStatus(`❌ Error: ${err.message}`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Submit Case for Analysis';
+            }
+        }
+    </script>
+</body>
+</html>
